@@ -1,0 +1,8 @@
+WITH clean_list AS (
+SELECT DISTINCT user_firstname,user_lastname,video_id
+FROM user_flags
+WHERE flag_id IS NOT NULL)
+
+SELECT video_id, COUNT(*) AS num_unique_users
+FROM clean_list
+GROUP BY video_id
