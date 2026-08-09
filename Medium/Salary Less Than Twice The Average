@@ -1,0 +1,12 @@
+WITH avg_list AS (select DISTINCT m.manager_empl_id,
+AVG(salary)OVER(PARTITION BY m.manager_empl_id) AS avg_employee_salary
+from map_employee_hierarchy m
+INNER JOIN dim_employee d
+ON d.empl_id = m.empl_id
+WHERE manager_empl_id IS NOT NULL)
+
+SELECT manager_empl_id,d1.salary AS manager_salary,avg_employee_salary
+FROM avg_list a
+INNER JOIN dim_employee d1
+ON d1.empl_id = a.manager_empl_id
+WHERE d1.salary < 2*avg_employee_salary
