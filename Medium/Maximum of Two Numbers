@@ -1,0 +1,8 @@
+select department,
+COUNT(*) AS headcount,
+SUM(salary) AS total_payroll,
+AVG(salary) AS avg_salary
+from techcorp_workforce
+WHERE joining_date > '2020-01-01'
+GROUP BY department
+HAVING COUNT(*) >5
