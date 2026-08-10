@@ -1,0 +1,11 @@
+WITH joined_list AS (
+select 
+d1.number AS number1,
+d2.number AS number2
+from deloitte_numbers d1
+CROSS JOIN deloitte_numbers d2
+)
+
+SELECT *,
+CASE WHEN number1>number2 THEN number1 ELSE number2 END AS max_number
+FROM joined_list
