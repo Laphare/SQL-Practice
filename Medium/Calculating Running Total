@@ -1,0 +1,14 @@
+WITH date_list AS (
+    SELECT 
+        DATE(created_at) AS date,
+        COUNT(*) AS count
+    FROM posts
+    GROUP BY DATE(created_at)
+)
+
+SELECT 
+    date,
+    count,
+    SUM(count) OVER (ORDER BY date)::INT AS total
+FROM date_list
+ORDER BY date;
