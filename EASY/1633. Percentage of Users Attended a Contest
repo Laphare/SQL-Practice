@@ -1,0 +1,7 @@
+import pandas as pd
+
+def users_percentage(users: pd.DataFrame, register: pd.DataFrame) -> pd.DataFrame:
+    register = register.groupby("contest_id",as_index= False)["user_id"].nunique()
+    register["percentage"] =(register["user_id"]/users["user_id"].nunique()*100.0).round(2)
+    res= register[["contest_id","percentage"]].sort_values(["percentage","contest_id"],ascending=[False, True])
+    return res
