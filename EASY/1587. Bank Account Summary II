@@ -1,0 +1,6 @@
+import pandas as pd
+
+def account_summary(users: pd.DataFrame, transactions: pd.DataFrame) -> pd.DataFrame:
+    transactions = transactions.groupby("account")["amount"].sum().reset_index(name="BALANCE").query("BALANCE >= 10000")
+    res = transactions.merge(users,on="account").rename(columns={"name":"NAME"})
+    return res[["NAME","BALANCE"]]
