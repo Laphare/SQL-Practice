@@ -1,0 +1,7 @@
+import pandas as pd
+
+def get_average_time(activity: pd.DataFrame) -> pd.DataFrame:
+    activity["runningtime"]=activity.apply(lambda x: x["timestamp"] if x["activity_type"] == "end" else -x["timestamp"],axis=1)
+    activity = activity.groupby(["machine_id","process_id"],as_index=False)["runningtime"].sum()
+    activity = activity.groupby("machine_id")["runningtime"].mean().round(3).reset_index(name="processing_time")
+    return activity.query("processing_time > 0")
