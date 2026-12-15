@@ -1,0 +1,19 @@
+WITH total_session AS (SELECT *,
+COUNT(session_id)OVER(PARTITION BY book_id) AS total_session
+FROM reading_sessions),
+
+polarization_list AS (SELECT book_id,total_session,
+MAX(session_rating)-MIN(session_rating) AS rating_spread,
+ROUND(SUM(CASE WHEN session_rating >= 4 OR session_rating <= 2 THEN 1 ELSE 0 END)*1.0 / total_session,2) AS polarization_score
+FROM total_session
+WHERE total_session >=5
+GROUP BY book_id,total_session
+HAVING MIN(session_rating) <=2 and MAX(session_rating) >=4)
+
+SELECT p.book_id,b.title,b.author,b.genre,b.pages,p.rating_spread,p.polarization_score
+FROM polarization_list p
+INNER JOIN books b
+ON b.book_id = p.book_id
+WHERE polarization_score >=0.6
+
+ORDER BY polarization_score DESC, title DESC
