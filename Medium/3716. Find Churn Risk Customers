@@ -1,0 +1,29 @@
+-- Write your PostgreSQL query statement below
+EXPLAIN ANALYZE
+WITH current_list AS (SELECT *
+FROM subscription_events
+WHERE user_id not in ( SELECT user_id FROM subscription_events WHERE event_type = 'cancel')
+AND user_id in ( SELECT user_id FROM subscription_events WHERE event_type = 'downgrade')),
+
+rn_list AS (SELECT *,
+ROW_NUMBER()OVER(PARTITION BY user_id ORDER BY event_date DESC) AS rn_desc,
+ROW_NUMBER()OVER(PARTITION BY user_id ORDER BY event_date) AS rn,
+ROW_NUMBER()OVER(PARTITION BY user_id ORDER BY monthly_amount DESC) AS rn_cost
+FROM current_list),
+
+grouped_list AS (SELECT user_id,
+MAX(CASE WHEN rn_desc = 1 THEN plan_name END) AS current_plan,
+MAX(CASE WHEN rn_desc = 1 THEN monthly_amount END) AS current_monthly_amount,
+MAX(CASE WHEN rn_cost = 1 THEN monthly_amount END) AS max_historical_amount,
+MAX(CASE WHEN rn_desc = 1 THEN event_date END) -
+MAX(CASE WHEN rn = 1 THEN event_date END) AS days_as_subscriber
+FROM rn_list
+GROUP BY user_id)
+
+SELECT user_id,current_plan,current_monthly_amount,max_historical_amount,
+ days_as_subscriber
+FROM grouped_list
+WHERE days_as_subscriber >60
+AND current_monthly_amount*100.0 / max_historical_amount < 50
+
+ORDER BY days_as_subscriber DESC,user_id
